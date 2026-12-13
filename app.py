@@ -79,12 +79,12 @@ HTML = """<!DOCTYPE html>
  *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--nieve);color:var(--ink)}
  h1,h2,summary,.tit,.marca{font-family:'Plus Jakarta Sans',Inter,sans-serif}
  header{background:linear-gradient(110deg,var(--uva) 0%,var(--indigo) 100%);color:#fff;padding:10px 22px;display:flex;justify-content:space-between;align-items:center}
- .logo{display:flex;align-items:center;gap:12px} .logo svg{width:44px;height:44px;flex:none}
- .marca{font-weight:800;font-size:19px;line-height:1.05} .marca small{display:block;font-family:Inter;font-weight:400;font-size:12.5px;letter-spacing:.12em;opacity:.9}
- .sep{width:1px;height:36px;background:#ffffff55;margin:0 4px}
+ .logo{display:flex;align-items:center;gap:12px} .logo svg{width:62px;height:62px;flex:none}
+ .marca{font-weight:800;font-size:25px;line-height:1.05} .marca small{display:block;font-family:Inter;font-weight:400;font-size:14px;letter-spacing:.12em;opacity:.9}
+ .sep{width:1px;height:46px;background:#ffffff55;margin:0 4px}
  header h1{font-size:15px;margin:0;font-weight:700} header .lema{font-size:12px;opacity:.9}
  .modo{background:#ffffff22;border:1px solid #ffffff44;border-radius:12px;padding:3px 10px;font-size:12px;white-space:nowrap}
- main{max-width:940px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;height:calc(100vh - 64px)}
+ main{max-width:940px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;height:calc(100vh - 84px)}
  details.intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 16px;margin-bottom:8px;box-shadow:0 1px 3px #4b1d8f10}
  details.intro summary{cursor:pointer;font-weight:700;color:var(--uva);font-size:15px}
  .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 6px}
@@ -120,14 +120,15 @@ HTML = """<!DOCTYPE html>
 </div><span class="modo" id="modo">…</span></header>
 <main>
  <details class="intro" id="intro" open>
-  <summary>¿Qué hace este asistente? (explicado fácil)</summary>
-  <p style="margin:8px 0 0;font-size:14px;line-height:1.45">Muchas personas abren su cuenta del banco conversando por WhatsApp.
-  A veces se les corta el internet o no logran tomarse la selfie, y se van a mitad de camino.
-  <b>Este asistente avisa quién está por irse, para que alguien del banco lo ayude a tiempo.</b></p>
+  <summary>¿Qué hace este asistente?</summary>
+  <p style="margin:8px 0 0;font-size:14px;line-height:1.45">En Banco Andino Digital, las personas abren su cuenta conversando por WhatsApp.
+  Casi la mitad se va a mitad de camino: se les corta el internet o no logran tomarse la selfie.
+  <b>Este asistente detecta quién está por irse, para que una persona del banco lo ayude a tiempo.</b>
+  Lo usa el equipo de atención; aquí puedes probarlo con clientes de ejemplo.</p>
   <div class="pasos">
-   <div class="paso"><b>💬</b>1. Le cuentas cómo va un cliente: su edad, si se le cortó el internet, si ya se tomó la selfie.</div>
-   <div class="paso"><b>🚦</b>2. El modelo calcula el riesgo de que deje la apertura a medias, como un semáforo.</div>
-   <div class="paso"><b>🤝</b>3. Te dice qué hacer: llamarlo, mandarle un enlace para seguir o dejarlo avanzar solo.</div>
+   <div class="paso"><b>💬</b>1. Se le cuenta cómo va un cliente: su edad, si se le cortó el internet, si ya se tomó la selfie.</div>
+   <div class="paso"><b>🚦</b>2. Un modelo de IA, que aprendió de 10&nbsp;000 aperturas, calcula el riesgo de que deje todo a medias y lo muestra como un semáforo.</div>
+   <div class="paso"><b>🤝</b>3. Sugiere qué hacer: llamarlo, mandarle un enlace para seguir o dejarlo avanzar solo. La decisión final es de una persona.</div>
   </div>
   <div class="leyenda"><span>🟢 Bajo: va bien</span><span>🟡 Medio: hay que estar atentos</span><span>🔴 Alto: ayudarlo ya</span></div>
   <div class="glosario"><b>Palabras útiles:</b> <i>desconexión</i> = se cortó el internet · <i>biometría</i> = selfie que confirma que eres tú (0 = aún no la hace; 1 = perfecta) · <i>minutos sin responder</i> = tiempo que el cliente lleva sin escribir.</div>
