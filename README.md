@@ -13,7 +13,7 @@ El prototipo demuestra el tramo **modelo → API → frontend → nube** del blu
    - las métricas del modelo.
 
    Si no hay clave de LLM o el LLM falla, responde un intérprete de reglas, así que la demo no se cae.
-4. **Frontend:** un chat web propio en `/`. No se usa Copilot Studio.
+4. **Frontend:** un chat web propio en `/`, con la identidad del brandbook (Uva Andina, Turquesa Laguna, Plus Jakarta Sans e Inter). Explica en lenguaje simple qué hace, usa un semáforo 🟢🟡🔴 y trae clientes y preguntas de ejemplo. No se usa Copilot Studio.
 
 ## Cómo funciona el agente
 

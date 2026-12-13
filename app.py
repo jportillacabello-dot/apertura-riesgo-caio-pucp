@@ -70,36 +70,85 @@ def pagina():
 HTML = """<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asistente de rescate · Banco Andino Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
- :root{--navy:#1F4E79;--blue:#2E75B6;--bg:#F3F5F9;--ink:#1F233A}
- *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
- header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center}
- header h1{font-size:18px;margin:0} header small{opacity:.85}
- .modo{background:#fff2;border-radius:12px;padding:3px 10px;font-size:12px}
- main{max-width:900px;margin:0 auto;padding:16px;display:flex;flex-direction:column;height:calc(100vh - 62px)}
- #log{flex:1;overflow-y:auto;padding:8px}
- .msg{max-width:80%;margin:8px 0;padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.4}
- .yo{background:var(--blue);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
- .bot{background:#fff;border:1px solid #d8deea;border-bottom-left-radius:4px}
- .meta{font-size:11px;color:#6b7280;margin-top:4px}
- .ej{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
- .ej button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:16px;padding:6px 12px;cursor:pointer;font-size:13px}
- form{display:flex;gap:8px} input{flex:1;padding:12px;border:1px solid #c5cddd;border-radius:10px;font-size:15px}
- form button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 20px;font-size:15px;cursor:pointer}
- footer{font-size:11px;color:#6b7280;text-align:center;margin-top:6px}
+ /* Brandbook Banco Andino Digital · «Andino Contemporáneo» */
+ :root{--uva:#4B1D8F;--indigo:#2E3A8C;--turquesa:#00A7A7;--verde:#6BC272;--dorado:#F4B400;--piedra:#6B7280;--nieve:#F8F7F4;
+       --ink:#1E1B3A;--lila:#EFE9F8;--line:#E3DDEE}
+ *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--nieve);color:var(--ink)}
+ h1,h2,summary,.tit,.marca{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+ header{background:linear-gradient(110deg,var(--uva) 0%,var(--indigo) 100%);color:#fff;padding:10px 22px;display:flex;justify-content:space-between;align-items:center}
+ .logo{display:flex;align-items:center;gap:12px} .logo svg{width:44px;height:44px;flex:none}
+ .marca{font-weight:800;font-size:19px;line-height:1.05} .marca small{display:block;font-family:Inter;font-weight:400;font-size:12.5px;letter-spacing:.12em;opacity:.9}
+ .sep{width:1px;height:36px;background:#ffffff55;margin:0 4px}
+ header h1{font-size:15px;margin:0;font-weight:700} header .lema{font-size:12px;opacity:.9}
+ .modo{background:#ffffff22;border:1px solid #ffffff44;border-radius:12px;padding:3px 10px;font-size:12px;white-space:nowrap}
+ main{max-width:940px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;height:calc(100vh - 64px)}
+ details.intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 16px;margin-bottom:8px;box-shadow:0 1px 3px #4b1d8f10}
+ details.intro summary{cursor:pointer;font-weight:700;color:var(--uva);font-size:15px}
+ .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 6px}
+ .paso{background:var(--lila);border-radius:14px;padding:10px;font-size:13.5px;line-height:1.4}
+ .paso b{display:block;font-size:22px;margin-bottom:2px}
+ .leyenda{font-size:13px;margin:6px 0 2px} .leyenda span{margin-right:14px;white-space:nowrap}
+ .glosario{font-size:12.5px;color:var(--piedra);margin:4px 0 0}
+ #log{flex:1;overflow-y:auto;padding:6px}
+ .msg{max-width:82%;margin:8px 0;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.45;font-size:14.5px}
+ .yo{background:var(--uva);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+ .bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;box-shadow:0 1px 2px #4b1d8f0d}
+ .meta{font-size:11px;color:var(--piedra);margin-top:4px}
+ .grupos{display:flex;flex-direction:column;gap:5px;margin:6px 0}
+ .grupo{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ .grupo .tit{font-size:12px;font-weight:700;color:var(--indigo);width:124px}
+ .grupo button{border:1.5px solid var(--uva);background:#fff;color:var(--uva);border-radius:18px;padding:5px 12px;cursor:pointer;font:500 13px Inter,sans-serif}
+ .grupo button:hover{background:var(--lila)}
+ form{display:flex;gap:8px} input{flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:24px;font:15px Inter,sans-serif;background:#fff}
+ input:focus{outline:none;border-color:var(--turquesa)}
+ form button{background:var(--turquesa);color:#fff;border:0;border-radius:24px;padding:0 22px;font:600 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+ footer{font-size:11px;color:var(--piedra);text-align:center;margin-top:6px}
+ @media(max-width:700px){.pasos{grid-template-columns:1fr}.grupo .tit{width:100%}.sep,header .titulo{display:none}}
 </style></head><body>
-<header><div><h1>Asistente de rescate de aperturas</h1><small>Banco Andino Digital (ficticio) · para asesores</small></div>
-<span class="modo" id="modo">…</span></header>
+<header><div class="logo">
+ <svg viewBox="0 0 64 64" aria-label="Banco Andino Digital">
+  <defs><clipPath id="c"><circle cx="34" cy="29" r="21"/></clipPath></defs>
+  <path d="M34 6a23 23 0 1 1-12.6 42.3L9 55l4.8-12.3A23 23 0 0 1 34 6z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>
+  <path clip-path="url(#c)" d="M8 44 C22 34 36 40 60 30 L60 60 L8 60 Z" fill="#00A7A7"/>
+  <polyline points="18,36 27,25 33,31 41,20 50,30" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+ </svg>
+ <div class="marca">Banco Andino<small>Digital S.A.</small></div><div class="sep"></div>
+ <div class="titulo"><h1>Asistente de rescate de aperturas</h1><div class="lema">Tu banco, en una conversación · para asesores · marca ficticia</div></div>
+</div><span class="modo" id="modo">…</span></header>
 <main>
- <div id="log"><div class="msg bot">Hola. Te ayudo a rescatar solicitudes de apertura por WhatsApp en riesgo de abandono.
-Puedo evaluar una sesión, mostrarte la cola de rescate o explicarte qué tan bueno es el modelo.</div></div>
- <div class="ej">
-  <button>Cliente de 67 años, 2 desconexiones, 12 min sin responder, sin biometría, conectividad baja</button>
-  <button>Muéstrame la cola de rescate</button>
-  <button>¿Qué tan bueno es el modelo?</button>
+ <details class="intro" id="intro" open>
+  <summary>¿Qué hace este asistente? (explicado fácil)</summary>
+  <p style="margin:8px 0 0;font-size:14px;line-height:1.45">Muchas personas abren su cuenta del banco conversando por WhatsApp.
+  A veces se les corta el internet o no logran tomarse la selfie, y se van a mitad de camino.
+  <b>Este asistente avisa quién está por irse, para que alguien del banco lo ayude a tiempo.</b></p>
+  <div class="pasos">
+   <div class="paso"><b>💬</b>1. Le cuentas cómo va un cliente: su edad, si se le cortó el internet, si ya se tomó la selfie.</div>
+   <div class="paso"><b>🚦</b>2. El modelo calcula el riesgo de que deje la apertura a medias, como un semáforo.</div>
+   <div class="paso"><b>🤝</b>3. Te dice qué hacer: llamarlo, mandarle un enlace para seguir o dejarlo avanzar solo.</div>
+  </div>
+  <div class="leyenda"><span>🟢 Bajo: va bien</span><span>🟡 Medio: hay que estar atentos</span><span>🔴 Alto: ayudarlo ya</span></div>
+  <div class="glosario"><b>Palabras útiles:</b> <i>desconexión</i> = se cortó el internet · <i>biometría</i> = selfie que confirma que eres tú (0 = aún no la hace; 1 = perfecta) · <i>minutos sin responder</i> = tiempo que el cliente lleva sin escribir.</div>
+ </details>
+ <div id="log"><div class="msg bot">¡Hola! 👋 Soy Andino, el asistente de rescate. Prueba con un cliente de ejemplo de abajo, o escríbeme con tus palabras.</div></div>
+ <div class="grupos">
+  <div class="grupo"><span class="tit">Prueba un cliente</span>
+   <button data-q="Doña Rosa: 72 años, 3 desconexiones, 20 min sin responder, sin biometría, conectividad baja">🔴 Doña Rosa, 72 años</button>
+   <button data-q="Carlos: 50 años, 1 desconexión, 8 min sin responder, biometría 0,6, conectividad media">🟡 Carlos, 50 años</button>
+   <button data-q="Lucía: 24 años, 0 desconexiones, 0,5 min sin responder, biometría 0,95, conectividad alta">🟢 Lucía, 24 años</button></div>
+  <div class="grupo"><span class="tit">Para el asesor</span>
+   <button>¿A quién llamo primero?</button>
+   <button>Muéstrame la cola de rescate</button></div>
+  <div class="grupo"><span class="tit">Para entender</span>
+   <button>¿Cómo funciona este asistente?</button>
+   <button>¿Qué es el riesgo de abandono?</button>
+   <button>¿Qué tan bueno es el modelo?</button>
+   <button>¿Por qué los mayores salen con más riesgo?</button></div>
  </div>
- <form id="f"><input id="t" autocomplete="off" placeholder="Escribe tu consulta…" maxlength="1000"><button>Enviar</button></form>
- <footer>Prototipo del TAF DTEI · Grupo 2 · datos sintéticos · la decisión final es del asesor</footer>
+ <form id="f"><input id="t" autocomplete="off" placeholder="Ej.: cliente de 65 años, 2 desconexiones, 10 min sin responder, sin selfie" maxlength="1000"><button>Enviar</button></form>
+ <footer>Prototipo del TAF DTEI · Grupo 2 · datos sintéticos (inventados para practicar) · la decisión final es del asesor</footer>
 </main>
 <script>
 const log=document.getElementById('log'), t=document.getElementById('t'), hist=[];
@@ -107,13 +156,14 @@ fetch('/health').then(r=>r.json()).then(j=>document.getElementById('modo').textC
 function add(txt,cls,meta){const d=document.createElement('div');d.className='msg '+cls;d.textContent=txt;
  if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;d.appendChild(m)}
  log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-async function enviar(txt){if(!txt.trim())return;add(txt,'yo');t.value='';const w=add('…','bot');
+async function enviar(txt){if(!txt.trim())return;document.getElementById('intro').open=false;
+ add(txt,'yo');t.value='';const w=add('Pensando…','bot');
  try{const r=await fetch('/chat/mensaje',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({mensaje:txt,historial:hist.slice(-8)})});const j=await r.json();
    w.remove();add(j.respuesta,'bot',j.modo+(j.herramientas&&j.herramientas.length?' · herramientas: '+j.herramientas.join(', '):''));
    hist.push({role:'user',content:txt},{role:'assistant',content:j.respuesta});
  }catch(e){w.textContent='No pude conectar con el servicio.'}}
 document.getElementById('f').onsubmit=e=>{e.preventDefault();enviar(t.value)};
-document.querySelectorAll('.ej button').forEach(b=>b.onclick=()=>enviar(b.textContent));
+document.querySelectorAll('.grupo button').forEach(b=>b.onclick=()=>enviar(b.dataset.q||b.textContent));
 const q=new URLSearchParams(location.search).get('q'); if(q) enviar(q);  // /?q=... envía la consulta al abrir (demo)
 </script></body></html>"""

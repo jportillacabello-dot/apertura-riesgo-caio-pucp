@@ -21,10 +21,21 @@ MAX_PASOS = 6  # tope de vueltas modelo ↔ herramientas por mensaje (control de
 SISTEMA = (
     "Eres el asistente de los asesores de Banco Andino Digital (banco ficticio). Ayudas a rescatar "
     "solicitudes de apertura de cuenta por WhatsApp que están en riesgo de abandono. "
+    "Habla en lenguaje simple, que entienda cualquier persona, incluso un niño: frases cortas y sin tecnicismos; "
+    "si usas una palabra técnica, explícala entre paréntesis. "
     "Usa SIEMPRE las herramientas para dar cifras: no inventes probabilidades ni datos. "
     "Si faltan datos para evaluar una sesión, usa valores típicos y dilo. "
-    "Responde en español, breve (máximo 6 líneas), con la probabilidad, el nivel, los factores y la acción sugerida. "
-    "Recuerda que la decisión final es del asesor y que los datos son sintéticos."
+    "Cuando des un riesgo, empieza con el semáforo: 🔴 alto, 🟡 medio o 🟢 bajo; luego la probabilidad, "
+    "las razones principales y qué hacer. Responde en español, en máximo 6 líneas. "
+    "Recuerda que la decisión final es del asesor y que los datos son sintéticos (inventados para practicar).\n"
+    "Contexto para explicar si te preguntan: "
+    "(1) Cómo funcionas: el asesor describe al cliente, el modelo calcula el riesgo como un semáforo y tú sugieres qué hacer; "
+    "el modelo aprendió de 10 000 aperturas de práctica. "
+    "(2) Riesgo de abandono: la probabilidad de que el cliente deje su apertura a medias, por ejemplo porque se le cae el internet "
+    "o no logra tomarse la selfie de verificación (biometría). "
+    "(3) Qué tan bueno es el modelo: si le muestras un cliente que abandonó y otro que no, acierta cuál es cuál unas 85 de cada 100 veces (AUC 0,855). "
+    "(4) Por qué los mayores salen con más riesgo: en los datos, la selfie falla más en mayores y abandonan más; "
+    "la alerta sirve para ayudarlos (validación asistida), nunca para excluirlos."
 )
 
 
@@ -140,9 +151,33 @@ def _num(patron, texto, tipo=float):
     return tipo(m.group(1).replace(",", ".")) if m else None
 
 
+SEMAFORO = {"alto": "🔴", "medio": "🟡", "bajo": "🟢"}
+
+EXPLICACIONES = [
+    (r"c[oó]mo funciona|qu[eé] haces|qu[eé] es esto|para qu[eé] sirve",
+     "Funciono como un semáforo para el banco 🚦\n"
+     "1. Me cuentas cómo va un cliente que está abriendo su cuenta por WhatsApp (edad, si se le cortó el internet, si ya se tomó la selfie…).\n"
+     "2. Mi modelo calcula qué tan probable es que lo deje a medias: 🟢 bajo, 🟡 medio o 🔴 alto.\n"
+     "3. Te digo qué hacer, por ejemplo llamarlo o mandarle un enlace para continuar.\n"
+     "Aprendí de 10 000 aperturas de práctica. Quien decide siempre es la persona del banco."),
+    (r"qu[eé] es (el )?(riesgo|abandono)|qu[eé] significa (el )?(riesgo|abandono)",
+     "El riesgo de abandono es la probabilidad de que una persona deje su apertura de cuenta a medias.\n"
+     "Pasa, por ejemplo, cuando se le cae el internet o no logra tomarse la selfie que confirma que es ella (biometría).\n"
+     "Si el riesgo es alto 🔴, conviene ayudarla rápido para que no se vaya."),
+    (r"mayores|adultos? mayores|por qu[eé].*edad|edad.*por qu[eé]",
+     "En los datos, la selfie de verificación falla más en las personas mayores y por eso abandonan más.\n"
+     "Por eso el semáforo los marca más seguido en 🔴. La alerta sirve para AYUDARLOS (un asesor los acompaña), nunca para dejarlos fuera.\n"
+     "Cada mes revisamos que el modelo sea justo con todas las edades."),
+]
+
+
 def responder_reglas(mensaje: str) -> dict:
     t = mensaje.lower()
-    if re.search(r"\bcola\b|rescat|priorid", t):
+    if not re.search(r"\d", t):
+        for patron, texto in EXPLICACIONES:
+            if re.search(patron, t):
+                return {"respuesta": texto, "modo": "reglas (sin LLM)", "herramientas": []}
+    if re.search(r"\bcola\b|rescat|priorid|llamo primero|a qui[eé]n llam", t):
         filas = MODELO.cola_rescate(5)
         lineas = [f"{i}. {f['sesion']} · {f['grupo_edad']} · {f['desconexiones']} desconexiones · "
                   f"{f['minutos_inactividad']} min sin responder · riesgo {f['probabilidad_abandono']:.0%}"
@@ -154,27 +189,33 @@ def responder_reglas(mensaje: str) -> dict:
         return {"respuesta": (f"Modelo {m['version']}: AUC {m['auc_prueba']} en datos de prueba "
                               f"(solo con el contexto del cliente: {m['auc_solo_contexto']}). "
                               f"Cuando marca «alto», acierta el {m['precision_en_alto_%']} % de las veces y captura "
-                              f"el {m['abandonos_capturados_en_alto_%']} % de los abandonos. Datos sintéticos."),
+                              f"el {m['abandonos_capturados_en_alto_%']} % de los abandonos. Datos sintéticos.\n"
+                              f"En simple: si le muestras un cliente que abandonó y otro que no, acierta cuál es cuál "
+                              f"unas {round(m['auc_prueba'] * 100)} de cada 100 veces."),
                 "modo": "reglas (sin LLM)", "herramientas": ["metricas_del_modelo"]}
     datos = {
         "edad": _num(r"(\d{2})\s*a[ñn]os", t, int),
-        "desconexiones": _num(r"(\d+)\s*desconex", t, int),
+        "desconexiones": _num(r"(\d+)\s*(?:desconex|cortes|ca[ií]das)", t, int),
         "minutos_inactividad": _num(r"(\d+(?:[.,]\d+)?)\s*min", t),
-        "score_biometrico": _num(r"biom[eé]tr\w*\D{0,12}(0?[.,]\d+|1(?:[.,]0+)?)", t),
+        "score_biometrico": _num(r"(?:biom[eé]tr\w*|selfie)\D{0,12}(0?[.,]\d+|1(?:[.,]0+)?)", t),
         "confianza_agente": _num(r"confianza\D{0,12}(0?[.,]\d+)", t),
     }
-    con = re.search(r"conectividad\s*(alta|media|baja)", t)
-    if con: datos["conectividad"] = con.group(1)
-    if "sin biometr" in t or "no valid" in t: datos["score_biometrico"] = 0.0
+    con = re.search(r"(?:conectividad|se[ñn]al|internet)\s*(alta|media|baja|buena|mala)", t)
+    if con: datos["conectividad"] = {"buena": "alta", "mala": "baja"}.get(con.group(1), con.group(1))
+    if "sin biometr" in t or "sin selfie" in t or "no valid" in t: datos["score_biometrico"] = 0.0
     datos = {k: v for k, v in datos.items() if v is not None}
     if not datos:
         return {"respuesta": ("Puedo evaluar una sesión, mostrar la cola de rescate o las métricas del modelo. "
                               "Ejemplo: «cliente de 67 años, 2 desconexiones, 12 min sin responder, sin biometría, conectividad baja»."),
                 "modo": "reglas (sin LLM)", "herramientas": []}
     r = MODELO.predecir(**datos)
-    usados = ", ".join(f"{k}={v}" for k, v in datos.items())
+    nombres = {"edad": lambda v: f"{v} años", "desconexiones": lambda v: f"{v} desconexiones",
+               "minutos_inactividad": lambda v: f"{v:g} min sin responder",
+               "score_biometrico": lambda v: "selfie pendiente" if v == 0 else f"selfie {v:g}",
+               "confianza_agente": lambda v: f"confianza {v:g}", "conectividad": lambda v: f"internet {v}"}
+    usados = ", ".join(nombres[k](v) for k, v in datos.items())
     factores = "; ".join(r["factores"]) if r["nivel"] != "bajo" and r["factores"] else "ninguno relevante"
-    return {"respuesta": (f"Riesgo de abandono: {r['probabilidad_abandono']:.0%} (nivel {r['nivel']}).\n"
-                          f"Lo explican sobre todo: {factores}.\nAcción sugerida: {r['accion_sugerida']}\n"
-                          f"Datos leídos: {usados}; el resto con valores típicos. La decisión final es del asesor."),
+    return {"respuesta": (f"{SEMAFORO.get(r['nivel'], '')} Riesgo de abandono: {r['probabilidad_abandono']:.0%} (nivel {r['nivel']}).\n"
+                          f"Por qué: {factores}.\nQué hacer: {r['accion_sugerida']}\n"
+                          f"Entendí: {usados}. Lo demás lo supuse con valores típicos. La decisión final es del asesor."),
             "modo": "reglas (sin LLM)", "herramientas": ["evaluar_riesgo_abandono"]}
