@@ -92,7 +92,7 @@ class ModeloAbandono:
         nivel = "alto" if prob >= UMBRAL_ALTO else ("medio" if prob >= UMBRAL_MEDIO else "bajo")
         return {
             "probabilidad_abandono": round(prob, 3),
-            "nivel": nivel,
+            "nivel": nivel, "semaforo": {"alto": "🔴", "medio": "🟡", "bajo": "🟢"}[nivel],
             "factores": self._factores(fila),
             "accion_sugerida": self._accion(nivel, fila.iloc[0]),
             "version_modelo": VERSION,
@@ -125,7 +125,9 @@ class ModeloAbandono:
     def cola_rescate(self, n=5):
         top = self.cola.head(int(max(1, min(n, 20))))
         return [{"sesion": r.sesion, "grupo_edad": r.grupo_edad, "desconexiones": int(r.desconexiones),
-                 "minutos_inactividad": float(r.minutos_inactividad), "probabilidad_abandono": round(float(r.prob), 3)}
+                 "minutos_inactividad": float(r.minutos_inactividad), "probabilidad_abandono": round(float(r.prob), 3),
+                 "nivel": ("alto" if r.prob >= UMBRAL_ALTO else "medio" if r.prob >= UMBRAL_MEDIO else "bajo"),
+                 "semaforo": ("🔴" if r.prob >= UMBRAL_ALTO else "🟡" if r.prob >= UMBRAL_MEDIO else "🟢")}
                 for r in top.itertuples()]
 
 

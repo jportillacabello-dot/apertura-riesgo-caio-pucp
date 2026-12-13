@@ -23,7 +23,7 @@ SISTEMA = (
     "solicitudes de apertura de cuenta por WhatsApp que están en riesgo de abandono. "
     "Habla en lenguaje simple, que entienda cualquier persona, incluso un niño: frases cortas y sin tecnicismos; "
     "si usas una palabra técnica, explícala entre paréntesis. "
-    "Usa SIEMPRE las herramientas para dar cifras: no inventes probabilidades ni datos. "
+    "Usa SIEMPRE las herramientas para dar cifras: no inventes probabilidades ni datos. Usa el nivel y el semáforo que devuelve la herramienta; nunca los deduzcas tú. "
     "Si faltan datos para evaluar una sesión, usa valores típicos y dilo. "
     "Cuando des un riesgo, empieza con el semáforo: 🔴 alto, 🟡 medio o 🟢 bajo; luego la probabilidad, "
     "las razones principales y qué hacer. Responde en español, en máximo 6 líneas. "
@@ -179,7 +179,7 @@ def responder_reglas(mensaje: str) -> dict:
                 return {"respuesta": texto, "modo": "reglas (sin LLM)", "herramientas": []}
     if re.search(r"\bcola\b|rescat|priorid|llamo primero|a qui[eé]n llam", t):
         filas = MODELO.cola_rescate(5)
-        lineas = [f"{i}. {f['sesion']} · {f['grupo_edad']} · {f['desconexiones']} desconexiones · "
+        lineas = [f"{i}. {f['semaforo']} {f['sesion']} · {f['grupo_edad']} · {f['desconexiones']} desconexiones · "
                   f"{f['minutos_inactividad']} min sin responder · riesgo {f['probabilidad_abandono']:.0%}"
                   for i, f in enumerate(filas, 1)]
         return {"respuesta": "Sesiones con más riesgo de abandono:\n" + "\n".join(lineas),
